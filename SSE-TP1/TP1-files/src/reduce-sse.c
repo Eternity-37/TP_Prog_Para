@@ -22,29 +22,22 @@ void reduce_naif(float* array, size_t taille){
 void reduce_SSE(float* array, size_t taille){
   clock_t begin = clock();
   size_t i = 0;
-  float sommetotale = 0;
-  for(; i < taille-4; i+=4){
-    // Load 4 values from the first array into a SSE register.
-    __m128 arraysomme = _mm_load_ps(array);
-    for(i =4; i+4<taille; i+=4){
-      sommetotale += arraysomme[0] + arraysomme[1] + arraysomme[2] + arraysomme[3];
-      arraysomme = _mm_load_ps(array+i);
-    }
-    // Store the content of the register into the second array.
-    float array_temp[ 4 ] __attribute__((aligned(16)));
-    _mm_store_ps( array_temp, arraysomme );
-    for(int j=0;j<4;j++){
-        sommetotale += array_temp[j];
-    }
+  float somme = 0;
+    
+  __m128 r0 = _mm_setzero_ps();
+  for(; i < length ; i+=4){
+      r0 = _mm_add_ps(r0, _mm_load_ps(&array[i]));
   }
+  _mm_store_ps(array, r0)
+      
   for(; i<taille; i++){
-    sommetotale += array[i];
+    somme += array[i];
   }
   clock_t end = clock();
   unsigned long millis = (end -  begin) * 1000 / CLOCKS_PER_SEC;
   printf( "Reduce SSE en %ld ms\n", millis );
   printf("SSE reduce : ");
-  printf("%f", sommetotale);
+  printf("%f", somme);
   printf("\n");
 }
 
