@@ -25,12 +25,12 @@ void reduce_SSE(float* array, size_t taille){
   float somme = 0;
     
   __m128 r0 = _mm_setzero_ps();
-  for(; i < length ; i+=4){
+  for(; i < taille ; i+=4){
       r0 = _mm_add_ps(r0, _mm_load_ps(&array[i]));
   }
   _mm_store_ps(array, r0)
       
-  for(; i<taille; i++){
+  for(size_t i=0; i<taille; i++){
     somme += array[i];
   }
   clock_t end = clock();
